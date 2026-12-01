@@ -521,6 +521,38 @@ button:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid v
 .nav button:not(:disabled){background:var(--rouge);color:#fff}
 .nav button:not(:disabled):hover{background:var(--rouge2)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px) and (max-aspect-ratio:5/4){
+  #cover{padding-top:calc(50px + env(safe-area-inset-top,0px));background:
+    linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.38) 30%,rgba(11,24,48,.85) 65%,rgba(11,24,48,1) 100%),
+    var(--couv) center top/100% auto no-repeat,var(--nuit)}
+  #cover .cover-visuel{display:none}
+  .cover-box{gap:6px}
+  .cover-haut,.cover-bas{gap:5px}
+  .cover-eyebrow{font-size:.66rem;padding:4px 10px}
+  .cover-title{font-size:clamp(2rem,8vw,2.4rem)}
+  .cover-sub{font-size:1rem}
+  .cover-tag{padding:7px 10px;font-size:.82rem;line-height:1.3}
+  .mode-jeu{gap:3px}
+  .mode-choix{gap:6px}
+  .mode-choix button{padding:6px 5px}
+  .mode-choix button small{font-size:.68rem}
+  #cover .cname input{min-height:44px;padding:8px 14px}
+  #cover .gros-btn{min-height:48px;padding:9px 24px}
+}
+@media (max-width:360px){
+  .grille-emoji{grid-template-columns:repeat(5,40px)!important;gap:2px}
+  .grille-emoji span{width:40px;height:40px;margin:0;font-size:23px}
+  #carte .reponse{max-width:100%;gap:6px}
+  #carte .reponse input{flex:1 1 140px;width:100%;max-width:100%;min-width:0}
+  #carte .reponse .btn-valider{min-height:44px;padding:8px 14px}
+}
+@media (max-width:360px) and (max-aspect-ratio:5/4){
+  #cover .cover-box{gap:4px}
+  #cover .cover-haut,#cover .cover-bas{gap:4px}
+  #cover .cover-eyebrow{font-size:.6rem;padding:3px 8px}
+  #cover .cover-title{font-size:clamp(1.9rem,8vw,2.2rem)}
+  #cover .cover-tag{padding:6px 8px;font-size:.78rem;line-height:1.25}
+}
 </style>
 </head>
 <body>
@@ -671,7 +703,7 @@ button:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid v
     de: ["Musik einschalten", "Musik ausschalten", "Musik nicht verfügbar"],
     it: ["Attiva la musica", "Disattiva la musica", "Musica non disponibile"]
   };
-  const textes = () => textesMusique[currentLang] || textesMusique.fr;
+  const textes = () => textesMusique[(document.documentElement.lang || "fr").slice(0, 2)] || textesMusique.fr;
   const actualiserBoutonMusique = () => {
     const active = !musique.paused;
     boutonMusique.setAttribute("aria-pressed", String(active));
@@ -683,6 +715,7 @@ button:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid v
     try {
       await musique.play();
     } catch (erreur) {
+      boutonMusique.setAttribute("aria-pressed", "false");
       boutonMusique.setAttribute("aria-label", textes()[2]);
       boutonMusique.title = `${textes()[2]} : ${erreur.message}`;
       boutonMusique.textContent = "♫!";
@@ -691,6 +724,13 @@ button:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid v
 
   musique.addEventListener("play", actualiserBoutonMusique);
   musique.addEventListener("pause", actualiserBoutonMusique);
+  musique.addEventListener("error", () => {
+    if (boutonMusique.hidden) return;
+    boutonMusique.setAttribute("aria-pressed", "false");
+    boutonMusique.setAttribute("aria-label", textes()[2]);
+    boutonMusique.title = `${textes()[2]} : ${musique.error?.message || "audio indisponible"}`;
+    boutonMusique.textContent = "♫!";
+  });
   document.getElementById("startBtn").addEventListener("click", () => {
     if (document.getElementById("partie").hidden) return;
     boutonMusique.hidden = false;
